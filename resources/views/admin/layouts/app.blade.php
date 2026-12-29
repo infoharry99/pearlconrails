@@ -271,10 +271,7 @@
         <i class="fa-solid fa-user-shield"></i>
         <span>Admin Users</span>
       </a>
-      <a href="{{ route('database.setup') }}" target="_blank" class="sidebar__link">
-        <i class="fa-solid fa-database"></i>
-        <span>Database Setup</span>
-      </a>
+      
     </nav>
 
     <div class="sidebar__footer">
