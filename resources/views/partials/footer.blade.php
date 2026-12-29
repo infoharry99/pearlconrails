@@ -22,6 +22,7 @@
           <li><a href="{{ route('products') }}"><i class="fa-solid fa-chevron-right text-xs me-1 text-lime"></i> Products</a></li>
           <li><a href="{{ route('why-us') }}"><i class="fa-solid fa-chevron-right text-xs me-1 text-lime"></i> Why Us</a></li>
           <li><a href="{{ route('clients') }}"><i class="fa-solid fa-chevron-right text-xs me-1 text-lime"></i> Clients</a></li>
+          <li><a href="{{ route('blogs.index') }}"><i class="fa-solid fa-chevron-right text-xs me-1 text-lime"></i> Blogs</a></li>
           <li><a href="{{ route('contact') }}"><i class="fa-solid fa-chevron-right text-xs me-1 text-lime"></i> Contact</a></li>
         </ul>
       </div>
