@@ -6,21 +6,41 @@
 @push('styles')
   <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
   <style>
+    .quill-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+    }
     .ql-toolbar.ql-snow {
       border-color: #CBD5E1;
       border-radius: 8px 8px 0 0;
       background: #F8FAFC;
     }
     .ql-container.ql-snow {
+      height: auto !important;
+      min-height: 280px;
+      max-height: 550px;
+      overflow-y: auto;
       border-color: #CBD5E1;
       border-radius: 0 0 8px 8px;
-      min-height: 320px;
       font-size: 15px;
       font-family: 'Space Grotesk', sans-serif;
+      background: #FFFFFF;
     }
     .ql-editor {
-      min-height: 320px;
+      height: auto !important;
+      min-height: 280px;
       line-height: 1.7;
+    }
+    .blog-form-actions {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
     }
     .img-preview-box {
       margin-top: 10px;
@@ -36,6 +56,7 @@
       border: 1px solid var(--border);
       object-fit: cover;
     }
+    .form-grid > * { min-width: 0; }
   </style>
 @endpush
 
@@ -104,14 +125,16 @@
 
           <div class="form-group full">
             <label class="form-label">Description (Rich Text Editor) *</label>
-            <div id="quillEditor">{!! old('description', $blog->description) !!}</div>
+            <div class="quill-wrapper">
+              <div id="quillEditor">{!! old('description', $blog->description) !!}</div>
+            </div>
             <textarea name="description" id="descriptionInput" style="display:none;">{{ old('description', $blog->description) }}</textarea>
             <div class="form-help">Jo formatting, heading, bold, color, list, link, alignment ya image aap editor me dalenge, website par bilkul same show hoga.</div>
           </div>
         </div>
 
-        <div style="display:flex;gap:10px;margin-top:8px;">
-          <button type="submit" class="btn btn-primary">
+        <div class="blog-form-actions">
+          <button type="submit" class="btn btn-primary" id="saveBlogBtn">
             <i class="fa-solid fa-floppy-disk"></i> {{ $blog->exists ? 'Update Blog' : 'Publish / Save Blog' }}
           </button>
           <a href="{{ route('admin.blogs.index') }}" class="btn btn-outline">Cancel</a>
@@ -183,10 +206,16 @@
       const form = document.getElementById('blogForm');
       const descInput = document.getElementById('descriptionInput');
 
-      form.addEventListener('submit', function () {
+      function syncDescription() {
         const html = quill.root.innerHTML;
         const text = quill.getText().trim();
         descInput.value = (text === '' && !html.includes('<img')) ? '' : html;
+      }
+
+      quill.on('text-change', syncDescription);
+
+      form.addEventListener('submit', function () {
+        syncDescription();
       });
 
       // Live slug preview
