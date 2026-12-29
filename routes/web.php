@@ -43,7 +43,7 @@ Route::get('/setup-database', [DatabaseSetupController::class, 'setup'])->name('
 /* Admin Authentication Routes */
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:15,1')->name('login.submit');
+    Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
     /* Protected Admin Dashboard Routes */

@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\AdminUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -33,6 +35,14 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
+        $throttleKey = 'admin-login:' . Str::lower($credentials['email']) . '|' . $request->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return back()
+                ->withInput($request->only('email'))
+                ->with('error', "Too many login attempts. Please try again in {$seconds} seconds.");
+        }
+
         try {
             if (!Schema::hasTable('admin_users')) {
                 return back()
@@ -48,6 +58,7 @@ class AuthController extends Controller
         $admin = AdminUser::where('email', $credentials['email'])->first();
 
         if (!$admin || !Hash::check($credentials['password'], $admin->password)) {
+            RateLimiter::hit($throttleKey, 60);
             return back()
                 ->withInput($request->only('email'))
                 ->with('error', 'Invalid email address or password.');
@@ -59,6 +70,7 @@ class AuthController extends Controller
                 ->with('error', 'Your admin account is currently inactive.');
         }
 
+        RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
         $request->session()->put([
             'admin_user_id' => $admin->id,
