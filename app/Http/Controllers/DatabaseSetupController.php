@@ -123,6 +123,11 @@ class DatabaseSetupController extends Controller
                     $table->string('image', 255)->nullable();
                     $table->longText('description');
                     $table->boolean('is_active')->default(true);
+                    $table->string('meta_title', 255)->nullable();
+                    $table->text('seo_keywords')->nullable();
+                    $table->string('geo_region', 50)->nullable();
+                    $table->string('geo_place_name', 120)->nullable();
+                    $table->text('meta_description')->nullable();
                     $table->timestamps();
                 },
                 'visitors' => function (Blueprint $table) {
@@ -175,6 +180,39 @@ class DatabaseSetupController extends Controller
                         'action' => 'Already Exists (Verified)',
                         'rows' => DB::table($tableName)->count(),
                     ];
+                }
+            }
+
+            // 3b. Ensure new SEO / ARO / GEO columns exist on existing `blogs` table
+            if (Schema::hasTable('blogs')) {
+                $blogNewColumns = [
+                    'meta_title' => fn (Blueprint $t) => $t->string('meta_title', 255)->nullable()->after('is_active'),
+                    'seo_keywords' => fn (Blueprint $t) => $t->text('seo_keywords')->nullable()->after('meta_title'),
+                    'geo_region' => fn (Blueprint $t) => $t->string('geo_region', 50)->nullable()->after('seo_keywords'),
+                    'geo_place_name' => fn (Blueprint $t) => $t->string('geo_place_name', 120)->nullable()->after('geo_region'),
+                    'meta_description' => fn (Blueprint $t) => $t->text('meta_description')->nullable()->after('geo_place_name'),
+                ];
+                $addedBlogCols = [];
+                foreach ($blogNewColumns as $col => $definition) {
+                    if (!Schema::hasColumn('blogs', $col)) {
+                        Schema::table('blogs', function (Blueprint $table) use ($definition) {
+                            $definition($table);
+                        });
+                        $addedBlogCols[] = $col;
+                    }
+                }
+                if (!empty($addedBlogCols)) {
+                    $list = implode(', ', $addedBlogCols);
+                    $steps[] = [
+                        'label' => "Added new columns to `blogs` table: {$list}.",
+                        'status' => 'ok',
+                    ];
+                    foreach ($tablesStatus as &$row) {
+                        if ($row['name'] === 'blogs') {
+                            $row['action'] = "Updated (Added: {$list})";
+                        }
+                    }
+                    unset($row);
                 }
             }
 

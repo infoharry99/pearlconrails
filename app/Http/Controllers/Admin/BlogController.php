@@ -17,7 +17,11 @@ class BlogController extends Controller
         if ($search = trim((string) $request->query('search', ''))) {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('slug', 'like', "%{$search}%");
+                    ->orWhere('slug', 'like', "%{$search}%")
+                    ->orWhere('meta_title', 'like', "%{$search}%")
+                    ->orWhere('seo_keywords', 'like', "%{$search}%")
+                    ->orWhere('geo_region', 'like', "%{$search}%")
+                    ->orWhere('geo_place_name', 'like', "%{$search}%");
             });
         }
 
@@ -36,7 +40,18 @@ class BlogController extends Controller
 
     public function create()
     {
-        return view('admin.blogs.form', ['blog' => new Blog(['is_active' => true])]);
+        return view('admin.blogs.form', [
+            'blog' => new Blog([
+                'is_active' => true,
+                'geo_region' => 'GB-UKM',
+                'geo_place_name' => 'United Kingdom',
+            ]),
+        ]);
+    }
+
+    public function show(Blog $blog)
+    {
+        return view('admin.blogs.show', compact('blog'));
     }
 
     public function store(Request $request)
@@ -47,6 +62,11 @@ class BlogController extends Controller
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
             'description' => 'required|string',
             'is_active' => 'required|in:0,1',
+            'meta_title' => 'nullable|string|max:255',
+            'seo_keywords' => 'nullable|string|max:1000',
+            'geo_region' => 'nullable|string|max:50',
+            'geo_place_name' => 'nullable|string|max:120',
+            'meta_description' => 'nullable|string|max:2000',
         ]);
 
         $slug = $this->generateUniqueSlug($validated['slug'] ?: $validated['title']);
@@ -62,6 +82,11 @@ class BlogController extends Controller
             'image' => $imagePath,
             'description' => $validated['description'],
             'is_active' => (bool) ((int) $validated['is_active']),
+            'meta_title' => $validated['meta_title'] ?? null,
+            'seo_keywords' => $validated['seo_keywords'] ?? null,
+            'geo_region' => $validated['geo_region'] ?? null,
+            'geo_place_name' => $validated['geo_place_name'] ?? null,
+            'meta_description' => $validated['meta_description'] ?? null,
         ]);
 
         return redirect()
@@ -83,6 +108,11 @@ class BlogController extends Controller
             'remove_image' => 'nullable|in:0,1',
             'description' => 'required|string',
             'is_active' => 'required|in:0,1',
+            'meta_title' => 'nullable|string|max:255',
+            'seo_keywords' => 'nullable|string|max:1000',
+            'geo_region' => 'nullable|string|max:50',
+            'geo_place_name' => 'nullable|string|max:120',
+            'meta_description' => 'nullable|string|max:2000',
         ]);
 
         $slug = $this->generateUniqueSlug($validated['slug'] ?: $validated['title'], $blog->id);
@@ -106,6 +136,11 @@ class BlogController extends Controller
             'image' => $imagePath,
             'description' => $validated['description'],
             'is_active' => (bool) ((int) $validated['is_active']),
+            'meta_title' => $validated['meta_title'] ?? null,
+            'seo_keywords' => $validated['seo_keywords'] ?? null,
+            'geo_region' => $validated['geo_region'] ?? null,
+            'geo_place_name' => $validated['geo_place_name'] ?? null,
+            'meta_description' => $validated['meta_description'] ?? null,
         ]);
 
         return redirect()

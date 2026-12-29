@@ -69,6 +69,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/blogs/create', [AdminBlogController::class, 'create'])->name('blogs.create');
         Route::post('/blogs', [AdminBlogController::class, 'store'])->name('blogs.store');
         Route::post('/blogs/upload-image', [AdminBlogController::class, 'uploadEditorImage'])->name('blogs.upload-image');
+        Route::get('/blogs/{blog}', [AdminBlogController::class, 'show'])->name('blogs.show');
         Route::get('/blogs/{blog}/edit', [AdminBlogController::class, 'edit'])->name('blogs.edit');
         Route::put('/blogs/{blog}', [AdminBlogController::class, 'update'])->name('blogs.update');
         Route::patch('/blogs/{blog}/toggle-status', [AdminBlogController::class, 'toggleStatus'])->name('blogs.toggle-status');

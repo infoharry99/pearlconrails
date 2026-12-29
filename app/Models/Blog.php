@@ -15,6 +15,11 @@ class Blog extends Model
         'image',
         'description',
         'is_active',
+        'meta_title',
+        'seo_keywords',
+        'geo_region',
+        'geo_place_name',
+        'meta_description',
     ];
 
     protected $casts = [
@@ -52,5 +57,14 @@ class Blog extends Model
         $html = $this->description ?? '';
 
         return preg_replace('#<script\b[^>]*>(.*?)</script>#is', '', $html);
+    }
+
+    public function getSeoKeywordsListAttribute(): array
+    {
+        if (empty($this->seo_keywords)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('trim', explode(',', $this->seo_keywords)), fn ($v) => $v !== ''));
     }
 }

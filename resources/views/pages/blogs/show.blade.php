@@ -1,7 +1,24 @@
 @extends('layouts.app')
 
-@section('title', $blog->title . ' — Blogs | Pearlcon Rail Services')
-@section('meta_description', $blog->excerpt)
+@section('title', $blog->meta_title ?: ($blog->title . ' — Blogs | Pearlcon Rail Services'))
+@section('meta_description', $blog->meta_description ?: $blog->excerpt)
+
+@push('meta')
+  @if($blog->seo_keywords)
+    <meta name="keywords" content="{{ $blog->seo_keywords }}">
+  @endif
+  @if($blog->geo_region)
+    <meta name="geo.region" content="{{ $blog->geo_region }}">
+  @endif
+  @if($blog->geo_place_name)
+    <meta name="geo.placename" content="{{ $blog->geo_place_name }}">
+  @endif
+  <meta property="og:title" content="{{ $blog->meta_title ?: $blog->title }}">
+  <meta property="og:description" content="{{ $blog->meta_description ?: $blog->excerpt }}">
+  @if($blog->image_url)
+    <meta property="og:image" content="{{ $blog->image_url }}">
+  @endif
+@endpush
 
 @push('styles')
 <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
@@ -185,6 +202,32 @@
               {!! $blog->safe_html !!}
             </div>
           </div>
+
+          @if($blog->geo_region || $blog->geo_place_name || count($blog->seo_keywords_list) > 0)
+            <div style="margin-top:28px;padding:16px 18px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;display:flex;flex-direction:column;gap:10px;">
+              @if($blog->geo_region || $blog->geo_place_name)
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#334155;">
+                  <i class="fa-solid fa-location-dot" style="color:#E98423;"></i>
+                  <strong style="color:#0D1F3C;">GEO Targeting:</strong>
+                  @if($blog->geo_place_name)
+                    <span>{{ $blog->geo_place_name }}</span>
+                  @endif
+                  @if($blog->geo_region)
+                    <span style="background:#E2E8F0;color:#0D1F3C;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;">{{ $blog->geo_region }}</span>
+                  @endif
+                </div>
+              @endif
+
+              @if(count($blog->seo_keywords_list) > 0)
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <i class="fa-solid fa-tags" style="color:#0F766E;font-size:13px;margin-right:2px;"></i>
+                  @foreach($blog->seo_keywords_list as $kw)
+                    <span style="background:#FFFFFF;border:1px solid #CBD5E1;color:#334155;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;">{{ $kw }}</span>
+                  @endforeach
+                </div>
+              @endif
+            </div>
+          @endif
 
           <div style="margin-top:32px;padding-top:20px;border-top:1px solid #E2E8F0;">
             <a href="{{ route('blogs.index') }}" class="btn btn--outline" style="border-color:#0D1F3C;color:#0D1F3C;">

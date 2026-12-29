@@ -33,6 +33,7 @@
             <th>#</th>
             <th>Image</th>
             <th>Title</th>
+            <th>SEO / GEO Targeting</th>
             <th>Status</th>
             <th>Created</th>
             <th>Actions</th>
@@ -53,6 +54,31 @@
                 <strong style="color:var(--navy);">{{ $blog->title }}</strong>
                 <div style="font-size:12px;color:var(--muted);font-family:monospace;">/blogs/{{ $blog->slug }}</div>
               </td>
+              <td style="font-size:12px;max-width:260px;">
+                @if($blog->meta_title)
+                  <div style="color:var(--navy);font-weight:600;margin-bottom:3px;" title="Meta Title">
+                    <i class="fa-solid fa-heading" style="color:#0F766E;width:14px;"></i>
+                    {{ \Illuminate\Support\Str::limit($blog->meta_title, 36) }}
+                  </div>
+                @endif
+                @if($blog->geo_region || $blog->geo_place_name)
+                  <div style="margin-bottom:3px;">
+                    <span class="badge badge-slate" style="font-size:10.5px;padding:2px 8px;">
+                      <i class="fa-solid fa-location-dot" style="color:var(--orange);"></i>
+                      {{ trim(($blog->geo_region ?? '') . ($blog->geo_region && $blog->geo_place_name ? ' · ' : '') . ($blog->geo_place_name ?? '')) }}
+                    </span>
+                  </div>
+                @endif
+                @if($blog->seo_keywords)
+                  <div style="color:var(--muted);" title="{{ $blog->seo_keywords }}">
+                    <i class="fa-solid fa-tags" style="width:14px;"></i>
+                    {{ \Illuminate\Support\Str::limit($blog->seo_keywords, 36) }}
+                  </div>
+                @endif
+                @if(!$blog->meta_title && !$blog->geo_region && !$blog->geo_place_name && !$blog->seo_keywords && !$blog->meta_description)
+                  <span style="color:#94A3B8;">Not set</span>
+                @endif
+              </td>
               <td>
                 <form action="{{ route('admin.blogs.toggle-status', $blog) }}" method="POST" style="display:inline;">
                   @csrf
@@ -66,9 +92,12 @@
               <td style="font-size:12.5px;white-space:nowrap;">{{ $blog->created_at?->format('d M Y') }}</td>
               <td>
                 <div class="actions">
+                  <a href="{{ route('admin.blogs.show', $blog) }}" class="icon-btn icon-btn--view" title="Show Blog &amp; SEO Details">
+                    <i class="fa-solid fa-eye"></i>
+                  </a>
                   @if($blog->is_active)
-                    <a href="{{ route('blogs.show', $blog->slug) }}" target="_blank" class="icon-btn icon-btn--view" title="View on Website">
-                      <i class="fa-solid fa-eye"></i>
+                    <a href="{{ route('blogs.show', $blog->slug) }}" target="_blank" class="icon-btn" style="color:#0F766E;" title="Open Live Blog on Website">
+                      <i class="fa-solid fa-arrow-up-right-from-square"></i>
                     </a>
                   @endif
                   <a href="{{ route('admin.blogs.edit', $blog) }}" class="icon-btn icon-btn--edit" title="Edit Blog">
@@ -86,7 +115,7 @@
             </tr>
           @empty
             <tr>
-              <td colspan="6" style="text-align:center;color:var(--muted);padding:32px;">
+              <td colspan="7" style="text-align:center;color:var(--muted);padding:32px;">
                 No blogs added yet. <a href="{{ route('admin.blogs.create') }}" style="color:var(--orange-dark);font-weight:700;">Create your first blog →</a>
               </td>
             </tr>

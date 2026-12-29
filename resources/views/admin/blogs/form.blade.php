@@ -57,6 +57,37 @@
       object-fit: cover;
     }
     .form-grid > * { min-width: 0; }
+    .seo-card {
+      margin-top: 24px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 22px 24px;
+    }
+    .seo-card__head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0D1F3C;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .seo-card__head i {
+      color: #0F766E;
+      font-size: 18px;
+    }
+    .seo-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
   </style>
 @endpush
 
@@ -130,6 +161,41 @@
             </div>
             <textarea name="description" id="descriptionInput" style="display:none;">{{ old('description', $blog->description) }}</textarea>
             <div class="form-help">Jo formatting, heading, bold, color, list, link, alignment ya image aap editor me dalenge, website par bilkul same show hoga.</div>
+          </div>
+        </div>
+
+        <!-- SEO, ARO (Audience Optimization) & GEO Targeting -->
+        <div class="seo-card">
+          <div class="seo-card__head">
+            <i class="fa-solid fa-bullseye"></i>
+            <span>SEO, ARO (Audience Optimization) &amp; GEO Targeting</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="seo-label" for="meta_title">Meta Title (SEO / ARO)</label>
+              <input type="text" id="meta_title" name="meta_title" value="{{ old('meta_title', $blog->meta_title) }}" class="form-control" placeholder="Custom browser title (defaults to article title)">
+            </div>
+
+            <div class="form-group">
+              <label class="seo-label" for="seo_keywords">SEO Keywords</label>
+              <input type="text" id="seo_keywords" name="seo_keywords" value="{{ old('seo_keywords', $blog->seo_keywords) }}" class="form-control" placeholder="e.g. UK networking, enterprise, London business">
+            </div>
+
+            <div class="form-group">
+              <label class="seo-label" for="geo_region">GEO Region (Location Targeting)</label>
+              <input type="text" id="geo_region" name="geo_region" value="{{ old('geo_region', $blog->geo_region) }}" class="form-control" placeholder="GB-UKM">
+            </div>
+
+            <div class="form-group">
+              <label class="seo-label" for="geo_place_name">GEO Place Name</label>
+              <input type="text" id="geo_place_name" name="geo_place_name" value="{{ old('geo_place_name', $blog->geo_place_name) }}" class="form-control" placeholder="United Kingdom">
+            </div>
+
+            <div class="form-group full" style="margin-bottom:0;">
+              <label class="seo-label" for="meta_description">Meta Description</label>
+              <textarea id="meta_description" name="meta_description" class="form-control" rows="3" style="min-height:84px;" placeholder="Search engine snippet description...">{{ old('meta_description', $blog->meta_description) }}</textarea>
+            </div>
           </div>
         </div>
 

@@ -6,6 +6,7 @@
   <title>@yield('title', 'Pearlcon Rail Services Ltd — Global Railway Procurement & Supply')</title>
   <meta name="description" content="@yield('meta_description', 'Pearlcon Rail Services provides global railway procurement, component sourcing, and supply chain solutions across UK, US, Europe, and Middle East.')">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  @stack('meta')
   <link rel="canonical" href="@yield('canonical', url()->current())">
 
   <!-- JSON-LD Structured Data (Schema.org) for SEO 100% Health -->
