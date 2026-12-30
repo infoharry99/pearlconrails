@@ -31,7 +31,7 @@
       border-top: 4px solid #E98423;
     }
     .brand { text-align: center; margin-bottom: 26px; }
-    .brand__logo { height: 48px; margin: 0 auto 12px; display: block; object-fit: contain; }
+    .brand__logo { max-width: 240px; width: auto; height: auto; max-height: 62px; margin: 0 auto 14px; display: block; object-fit: contain; }
     .brand__title { font-size: 22px; font-weight: 700; color: #0D1F3C; }
     .brand__sub { font-size: 13px; color: #64748B; margin-top: 4px; }
     .alert { padding: 11px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; display: flex; align-items: center; gap: 9px; }
@@ -67,7 +67,7 @@
 <body>
   <div class="login-card">
     <div class="brand">
-      <img src="{{ asset('logo.svg') }}" alt="Pearlcon Rail" class="brand__logo">
+      <img src="{{ asset('logo.png') }}" alt="Pearlcon Rail Services Ltd" class="brand__logo">
       <div class="brand__title">Admin Portal Login</div>
       <div class="brand__sub">Sign in to manage blogs, enquiries &amp; analytics</div>
     </div>

@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ContactAdminNotification;
+use App\Mail\ContactUserConfirmation;
 use App\Models\Enquiry;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 
 class ContactController extends Controller
@@ -25,9 +29,11 @@ class ContactController extends Controller
             'referralSource' => 'nullable|string|max:100',
         ]);
 
+        $enquiryId = null;
+
         // Save enquiry to database if table exists
         if (Schema::hasTable('enquiries')) {
-            Enquiry::create([
+            $enquiry = Enquiry::create([
                 'full_name'       => $validated['fullName'],
                 'company_name'    => $validated['companyName'],
                 'country'         => $validated['country'] ?? null,
@@ -39,10 +45,37 @@ class ContactController extends Controller
                 'status'          => 'new',
                 'ip_address'      => $request->ip(),
             ]);
+            $enquiryId = $enquiry->id;
         }
 
-        // In a live environment, dispatch mail notification to sales@pearlcon.com:
-        // Mail::to('sales@pearlcon.com')->send(new SourcingEnquiryReceived($validated));
+        $emailData = array_merge($validated, [
+            'ipAddress'   => $request->ip(),
+            'submittedAt' => now()->format('d M Y, h:i A'),
+        ]);
+
+        $adminEmail = config('mail.admin_address', 'sales@pearlcon.com');
+
+        // 1. Send notification email to Admin
+        try {
+            if (!empty($adminEmail)) {
+                Mail::to($adminEmail)->send(new ContactAdminNotification($emailData, $enquiryId));
+            }
+        } catch (\Throwable $e) {
+            Log::error('Contact admin email failed: ' . $e->getMessage(), [
+                'admin_email' => $adminEmail,
+                'enquiry_id'  => $enquiryId,
+            ]);
+        }
+
+        // 2. Send confirmation email to the User who filled the form
+        try {
+            Mail::to($validated['emailAddress'])->send(new ContactUserConfirmation($emailData));
+        } catch (\Throwable $e) {
+            Log::error('Contact user confirmation email failed: ' . $e->getMessage(), [
+                'user_email' => $validated['emailAddress'],
+                'enquiry_id' => $enquiryId,
+            ]);
+        }
 
         return redirect()
             ->route('contact')
